@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ののいちポイ活サイト (仮称)</title>
+    <style>
+        /* =============================== */
+        /* 1. 基本のリセットと全体のスタイル */
+        /* =============================== */
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8; 
+            font-size: 14px; /* RSS表示に合わせて基本サイズを設定 */
+        }
+
+        /* =============================== */
+        /* 2. ヘッダーエリアのスタイル */
+        /* =============================== */
+        header {
+            background-color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;
+            border-bottom: 2px solid #ccc;
+        }
+
+        header h1 {
+            font-size: 20px;
+            color: #4a4a4a;
+            margin: 0;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .current-points {
+            color: #f59e0b; 
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        /* ハンバーガーメニューアイコン (3本の棒線) */
+        .menu-icon {
+            width: 30px;
+            height: 30px;
+            background-color: transparent; 
+            border: none; 
+            display: flex;
+            flex-direction: column; 
+            justify-content: space-around; 
+            cursor: pointer; 
+            padding: 5px; 
+        }
+
+        /* メニューの棒線 */
+        .menu-icon .bar {
+            width: 100%;
+            height: 3px; 
+            background-color: #333;
+            border-radius: 2px;
+        }
+
+        /* =============================== */
+        /* 3. メインとサイドバーのコンテナ */
+        /* =============================== */
+        .container {
+            display: flex; 
+            max-width: 1200px; 
+            margin: 20px auto; 
+            padding: 0 20px;
+        }
+
+        /* 3-1. メインコンテンツ (左側) */
+        .main-content {
+            flex: 1; 
+            margin-right: 20px;
+            position: static; 
+            min-height: auto; 
+        }
+
+        /* 3-2. メインレイアウトのラッパーをFlexコンテナに変更 */
+        .main-layout-wrapper {
+            position: static; 
+            width: 100%;
+            height: auto; 
+            
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 20px;
+            padding: 20px 0; 
+        }
+
+        /* =============================== */
+        /* 4. メインコンテンツ内の各ブロック (2x2 Flex配置) */
+        /* =============================== */
+        .ad-block, .feature-card {
+            /* アンケートブロックがなくなったので、残りの3つのブロックを調整（ここでは4つ分のスペースを維持） */
+            flex: 1 1 calc(50% - 10px); 
+            width: auto; 
+            height: 120px; 
+            position: relative;
+            padding: 0;
+            
+            border-radius: 15px; 
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.2); 
+            transition: transform 0.3s ease; 
+            z-index: 1; 
+            text-align: center;
+        }
+        /* 💡 アンケートブロック削除に伴い、レイアウトを調整しやすいよう一時的にガタつきを無視 */
+
+        /* ブロック内のリンクタグに適用するスタイル（ブロック全体をリンクにする） */
+        .ad-block a, .feature-card a {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            text-decoration: none; 
+            color: inherit;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .ad-block:hover, .feature-card:hover {
+            transform: scale(1.03); 
+        }
+
+        .block-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .block-description {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        /* 各種ブロックの色設定 */
+        .line-ad { background-color: #7FE085; border: 3px solid #5FCB65; color: #fff; }
+        /* .survey-block のCSSは削除 */
+        .quiz-block { background-color: #FFDDAA; border: 3px solid #FFCC77; color: #333; }
+        .quiz-block .quiz-icon { background-color: #FF6347; color: #fff; }
+        .gacha { background-color: #B3E0E0; border: 3px solid #8DD1D1; color: #333; }
+
+        /* 🎨 デイリーポイントガチャのスタイル */
+        .gacha { 
+            background-color: #A7DBD8; 
+            border: none; 
+            color: #333; 
+            position: relative; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 0; 
+        }
+
+        .gacha .block-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0; 
+            color: #333;
+        }
+        
+        /* 新しいスロットマシンアイコンのスタイル */
+        .gacha-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #fff; 
+            border-radius: 50%; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px; 
+            position: absolute; 
+            bottom: 5px; /* アイコンの位置を調整 */
+            right: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); 
+        }
+        
+        /* アイコンスペースのスタイル（残りのブロック用） */
+        .line-icon, .quiz-icon {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255,255,255,0.7); 
+            border-radius: 50%;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px; 
+            font-weight: bold;
+            color: #333;
+            position: absolute; 
+            bottom: 5px; 
+            right: 5px; 
+        }
+        .line-ad .line-icon { display: none; }
+
+
+        /* =============================== */
+        /* 5. サイドバー (右側: アンケート・お知らせ) */
+        /* =============================== */
+        .sidebar {
+            flex: 1; 
+            min-width: 250px;
+        }
+
+        /* アンケートリストセクションとRSSセクション共通のスタイル */
+        .survey-list-section, .info-section {
+            background-color: #fff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .survey-list-section h2 {
+            color: #B3CCFF; /* アンケートブロックの色に合わせる */
+            border-bottom: 2px solid #B3CCFF;
+            padding-bottom: 5px;
+            margin-top: 0;
+            font-size: 18px;
+        }
+        
+        /* アンケートリストの個別スタイル */
+        .survey-list {
+            list-style: none;
+            padding: 0;
+        }
+        .survey-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        .survey-list li:last-child { border-bottom: none; }
+        
+        .survey-list a {
+            color: #444; 
+            text-decoration: none;
+            font-weight: bold; 
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+        
+        .survey-list .points {
+            color: #ff6600; /* ポイント付与を目立たせる色 */
+            font-weight: bold;
+            margin-left: 10px;
+            flex-shrink: 0;
+        }
+        .survey-list a:hover {
+             text-decoration: underline;
+        }
+
+
+        /* =============================== */
+        /* 6. RSSフィード表示部分のスタイル（お知らせセクション内） */
+        /* =============================== */
+        
+        .info-section h2 {
+            color: #007bff; 
+            border-bottom: 2px solid #007bff; 
+            padding-bottom: 5px; 
+            margin-top: 0;
+            font-size: 18px; 
+        }
+        
+        .info-list {
+            list-style: none;
+            padding: 0;
+            min-height: 120px; 
+        }
+
+        .rss-item { 
+            padding: 8px 0; 
+            border-bottom: 1px dashed #eee;
+            display: flex;
+            align-items: baseline;
+            font-size: 14px;
+        }
+        .rss-item:last-child { border-bottom: none; }
+
+        .rss-item .date {
+            color: #777; 
+            margin-right: 10px;
+            flex-shrink: 0;
+            width: 70px; 
+            font-size: 12px;
+        }
+        
+        /* RSSタグのスタイル */
+        .rss-item .tag {
+            font-size: 10px;
+            color: #fff;
+            padding: 2px 4px;
+            margin-right: 5px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .itiosi-tag { background-color: #e67e22; }
+        .news-tag { background-color: #2980b9; }
+        .event-tag { background-color: crimson; }
+        .life-tag { background-color: violet; }
+        .work-tag { background-color: blueviolet; }
+        .highlights-tag { background-color: green; }
+        .Cityadministration-tag { background-color: saddlebrown; }
+
+        .rss-item a { 
+            color: #0066cc; 
+            text-decoration: underline;
+            font-weight: normal; 
+            line-height: 1.4;
+        }
+
+        /* 更新メッセージ（サイドバー内に表示） */
+        #update-message {
+            background: #ffeb3b; 
+            padding: 5px 10px;
+            text-align: center; 
+            font-weight: bold; 
+            color: #333; 
+            cursor: pointer; 
+            display: none;
+            margin-bottom: 10px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        /* 情報提供リンクのスタイル */
+        .more-links {
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        .more-links a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .more-links .official-link {
+            font-size: 11px;
+            color: #555;
+            font-weight: normal;
+        }
+
+
+        /* =============================== */
+        /* スマホ対応 (幅800px以下のとき) */
+        /* =============================== */
+        @media screen and (max-width: 800px) {
+
+            /* コンテナを縦並びにする */
+            .container {
+                flex-direction: column;
+                padding: 10px;
+            }
+
+            /* メインとサイドバーの余白を調整 */
+            .main-content {
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+
+            /* ブロックを1列表示に変更 */
+            .ad-block, .feature-card {
+                flex: 1 1 100%;
+                height: auto;
+            }
+
+            /* ブロック内テキストサイズを少し小さく */
+            .block-title {
+                font-size: 18px;
+            }
+            .block-description {
+                font-size: 12px;
+            }
+
+            /* ヘッダーのタイトルを小さめに */
+            header h1 {
+                font-size: 16px;
+            }
+
+            /* サイドバーも幅100%に */
+            .sidebar {
+                width: 100%;
+            }
+
+            /* ヘッダー内アイコンを少し小さく */
+            .menu-icon {
+                width: 25px;
+                height: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ののいちポイ活サイト (仮称)</h1>
+        <div class="header-info">
+            <span class="current-points" id="current-points-display">ポイント数 💰 0</span>
+            <div class="menu-icon">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main class="main-content">
+            <div class="main-layout-wrapper"> 
+                
+                <section class="ad-block line-ad">
+                    <a href="https://line.me/R/ti/p/@001zezjy" target="_blank" rel="noopener noreferrer">
+                        <p class="block-title">LINE</p>
+                        <p class="block-description">クーポンの配布はLINEから!!</p>
+                        <div class="line-icon"></div> 
+                    </a>
+                </section>
+
+                <section class="feature-card gacha">
+                    <a href="gacha.html" class="block-link">
+                        <p class="block-title">デイリーポイントガチャ</p>
+                        <div class="gacha-icon">🎰</div> 
+                    </a>
+                </section>
+
+                <section class="feature-card quiz-block">
+                    <a href="quiz.html" class="block-link">
+                        <p class="block-title">クイズ</p>
+                        <div class="quiz-icon">?</div> 
+                    </a>
+                </section>
+                
+                <section class="feature-card exchange-point" style="background-color: #f0f0f0; border: 3px solid #ccc; color: #777;">
+                    <a href="#" class="block-link" onclick="alert('この機能は準備中です！'); return false;">
+                        <p class="block-title">交換所 (準備中)</p>
+                        <p class="block-description">ポイントを景品と交換</p>
+                        <div class="exchange-icon">🎁</div> 
+                    </a>
+                </section>
+                
+            </div>
+        </main>
+
+        <aside class="sidebar">
+            <section class="survey-list-section">
+                <h2>ポイント付きアンケート</h2>
+                <ul class="survey-list">
+                    <li>
+                        <a href="survey_input.html#SURVEYA2025">
+                            野々市市公共交通利用に関する調査
+                        </a>
+                        <span class="points">150pt</span>
+                    </li>
+                    <li>
+                        <a href="survey_input.html#NONOFOOD2025">
+                            地域飲食店の満足度アンケート
+                        </a>
+                        <span class="points">100pt</span>
+                    </li>
+                    <li>
+                        <a href="survey_input.html">
+                            全て見る
+                        </a>
+                    </li>
+                </ul>
+            </section>
+            
+            <section class="info-section">
+                <h2>野々市市からのお知らせ</h2>
+                
+                <div id="update-message">
+                    【新しい情報があります】ページを更新して最新の情報を見る →
+                </div>
+                
+                <ul class="info-list" id="rss-feed-container">読み込み中...</ul> 
+                
+                <div class="more-links">
+                    <a href="https://www.city.nonoichi.lg.jp/" target="_blank" class="official-link">
+                        情報提供：野々市市公式ホームページへ →
+                    </a>
+                    <a href="https://www.city.nonoichi.lg.jp/soshiki/list1-1.html" target="_blank">
+                        新着更新情報を見る →
+                    </a>
+                    <a href="https://www.city.nonoichi.lg.jp/life/" target="_blank">
+                        各種お知らせを見る →
+                    </a>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <script>
+        // ===============================================
+        // RSSフィード設定
+        // ===============================================
+        const RSS_FEEDS = [
+            {
+                url: "https://www.city.nonoichi.lg.jp/rss/10/list1.xml",
+                type: "お知らせ",
+                tagClass: "news-tag"
+            },
+            {
+                url:"https://www.city.nonoichi.lg.jp/rss/10/life3-28.xml",
+                type:"イベント",
+                tagClass:"event-tag"
+            },
+            {
+                url: "https://www.city.nonoichi.lg.jp/rss/10/list6.xml",
+                type: "イチおし！",
+                tagClass: "itiosi-tag"
+            },
+            {
+                url:"https://www.city.nonoichi.lg.jp/rss/10/life1.xml",
+                type:"くらし",
+                tagClass:"life-tag"
+            },
+            {
+                url:"https://www.city.nonoichi.lg.jp/rss/10/life3.xml",
+                type:"みどころ",
+                tagClass:"highlights-tag"
+            },
+            {
+                url:"https://www.city.nonoichi.lg.jp/rss/10/life2.xml",
+                type:"しごと",
+                tagClass:"work-tag"
+            },
+            {
+                url:"https://www.city.nonoichi.lg.jp/rss/10/life4.xml",
+                type:"市政",
+                tagClass:"Cityadministration-tag"
+            }
+        ];
+
+        const MAX_ITEMS = 5;
+        let allItems = [];
+        let latestItemTitle = "";
+
+        // DOM要素の取得
+        const feedContainer = document.getElementById("rss-feed-container");
+        const updateMessage = document.getElementById("update-message");
+        
+        updateMessage.onclick = () => window.location.reload(true); 
+
+        function fetchFeed(feed) {
+            const API_URL = `https://api.rss2json.com/v1/api.json?rss_url=${feed.url}`;
+            return fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'ok' && data.items) {
+                        data.items.forEach(item => {
+                            item.type = feed.type;
+                            item.tagClass = feed.tagClass;
+                            allItems.push(item);
+                        });
+                    }
+                })
+                .catch(err => {
+                    console.warn(`フィードの取得に失敗しました (${feed.type}):`, err);
+                });
+        }
+
+        function loadAndDisplayFeeds(isPeriodicCheck = false) {
+            allItems = []; // データをリセット
+            
+            Promise.all(RSS_FEEDS.map(fetchFeed))
+              .then(() => {
+                
+                // --- 重複排除ロジック ---
+                const uniqueItemsMap = new Map();
+                
+                allItems.forEach(item => {
+                    if (!item.link) return;
+
+                    const isDuplicate = uniqueItemsMap.has(item.link);
+                    const currentItemInMap = uniqueItemsMap.get(item.link);
+                    
+                    if (!isDuplicate) {
+                        // 1. 重複がない場合: そのままMapに追加
+                        uniqueItemsMap.set(item.link, item);
+                    } else if (currentItemInMap.tagClass === 'news-tag' && item.tagClass !== 'news-tag') {
+                        // 2. Map内が 'news-tag' の場合: より具体的なタグで上書きする
+                        uniqueItemsMap.set(item.link, item);
+                    }
+                });
+                
+                allItems = Array.from(uniqueItemsMap.values());
+                
+                // 投稿日 (pubDate) で降順にソート (新しい順)
+                allItems.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+                
+                // --- 定期チェックの処理 ---
+                if (isPeriodicCheck && allItems.length > 0) {
+                    const newLatestTitle = allItems[0].title;
+                    if (latestItemTitle && latestItemTitle !== newLatestTitle) {
+                        updateMessage.style.display = 'block';
+                        return;
+                    }
+                }
+
+                // --- 表示処理 ---
+                latestItemTitle = allItems.length > 0 ? allItems[0].title : "";
+                updateMessage.style.display = 'none';
+                
+                feedContainer.innerHTML = ""; // コンテナをクリア
+
+                const itemsToShow = allItems.slice(0, MAX_ITEMS); 
+
+                if (itemsToShow.length === 0) {
+                    feedContainer.innerHTML = "<p>現在、新着情報はありません。</p>";
+                    return;
+                }
+
+                itemsToShow.forEach(item => {
+                  const div = document.createElement("li"); 
+                  div.classList.add("rss-item");
+                  div.innerHTML = `
+                    <span class="date">${new Date(item.pubDate).toLocaleDateString('ja-JP')}</span>
+                    <span class="tag ${item.tagClass}">${item.type}</span>
+                    <a href="${item.link}" target="_blank">${item.title}</a>
+                  `;
+                  feedContainer.appendChild(div);
+                });
+              })
+              .catch(err => {
+                if (!isPeriodicCheck) {
+                    feedContainer.innerHTML = "<p style='color:red;'>情報データの読み込みに失敗しました。</p>";
+                }
+                console.error("総合的なフィードの読み込みに失敗しました:", err);
+              });
+        }
+        
+        /* ❌ イベントリストの自動スクロール関連のJavaScriptは削除しました */
+
+        // ===============================================
+        // index.html側でのポイント表示初期化 (gacha.htmlとポイントを共有するため)
+        // ===============================================
+        
+        const POINTS_KEY = 'nonoichiPoints';
+        const currentPointsDisplay = document.getElementById('current-points-display');
+        let currentPoints = 0; 
+
+        function initializePoints() {
+             const savedPoints = localStorage.getItem(POINTS_KEY);
+            if (savedPoints !== null) {
+                currentPoints = parseInt(savedPoints, 10);
+            }
+            currentPointsDisplay.textContent = `ポイント数 💰 ${currentPoints}`;
+        }
+
+        // ページロード時に実行
+        window.addEventListener('load', initializePoints);
+        
+        // ===============================================
+        // 実行
+        // ===============================================
+        // 1. 初回ロード時
+        loadAndDisplayFeeds(false);
+
+        // 2. 5分ごと（300,000ミリ秒）に更新チェックを実行
+        setInterval(() => loadAndDisplayFeeds(true), 300000); 
+
+    </script>
+</body>
+</html>
